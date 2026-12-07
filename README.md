@@ -31,7 +31,7 @@ Evite imagens com logo de cliente (REALS) ou a marca "PG" no boné.
 
 - `VITE_CHECKOUT_URL` — link do checkout do Creative Pack. Todos os botões "Get the pack" usam esse link.
 - `VITE_WHATSAPP` / `VITE_CONTACT_EMAIL` — destino do "Book a call" e do resultado para Custom.
-- `VITE_LEAD_ENDPOINT` — opcional. Recebe as respostas do Check em JSON (webhook do Make/Zapier, Formspree ou Google Apps Script para planilha).
+- `VITE_LEAD_ENDPOINT` — opcional. Recebe as respostas do Check. Por padrão, usa o email configurado via FormSubmit.
 - `VITE_CLARITY_ID` — Microsoft Clarity: mapa de calor e gravação de sessões.
 - `VITE_GA_ID` — Google Analytics 4.
 

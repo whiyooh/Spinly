@@ -68,7 +68,53 @@ export default function Check() {
     const payload = { ...a, scores: s, total: Math.round((s.S + s.P + s.I + s.N) / 4), source: 'spin_check', at: new Date().toISOString() }
     track('check_complete', { total: payload.total, profile: String(a.profile) })
     if (CONFIG.leadEndpoint) {
-      fetch(CONFIG.leadEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {})
+      const labels: Record<string, string> = {
+        profile: 'Profile',
+        name: 'Name',
+        brand: 'Brand',
+        handle: 'Social handle',
+        market: 'Market',
+        time: 'Time live',
+        style: 'Style',
+        presence: 'Presence channels',
+        inventory: 'Inventory',
+        novelty: 'Novelty',
+        games: 'Main games',
+        budget: 'Monthly creative budget',
+        priority: 'Priority',
+        phone: 'WhatsApp or Telegram',
+        email: 'Email',
+      }
+      const answerLines = Object.entries(a).map(([key, value]) =>
+        `${labels[key] || key}: ${Array.isArray(value) ? value.join(', ') : value}`
+      )
+      const scoreLines = [
+        `Style: ${s.S}/100`,
+        `Presence: ${s.P}/100`,
+        `Inventory: ${s.I}/100`,
+        `Novelty: ${s.N}/100`,
+      ]
+      const form = new URLSearchParams({
+        _subject: `New SPIN Creative Check — ${String(a.brand || a.name || 'New lead')}`,
+        _template: 'table',
+        _captcha: 'false',
+        name: String(a.name || ''),
+        email: String(a.email || ''),
+        phone: String(a.phone || ''),
+        brand: String(a.brand || ''),
+        market: String(a.market || ''),
+        handle: String(a.handle || ''),
+        total: String(payload.total),
+        answers: answerLines.join('\n'),
+        scores: scoreLines.join('\n'),
+        source: payload.source,
+        completed_at: payload.at,
+      })
+      fetch(CONFIG.leadEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: form,
+      }).catch(() => {})
     }
   }, [step.kind, a])
 

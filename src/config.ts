@@ -4,11 +4,11 @@ export const CONFIG = {
   // Checkout link of the Creative Pack (Whop or other platform)
   checkoutUrl: import.meta.env.VITE_CHECKOUT_URL || '#pricing',
   // Where "Book a call" / custom requests go
-  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'hello@spinly.co',
+  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'vitorianogueirax4@gmail.com',
   // WhatsApp number in international format, digits only (e.g. 5511999990000)
   whatsapp: import.meta.env.VITE_WHATSAPP || '',
-  // Optional: URL that receives quiz leads as JSON (Make, Zapier, Formspree, Google Apps Script...)
-  leadEndpoint: import.meta.env.VITE_LEAD_ENDPOINT || '',
+  // Sends quiz leads by email. FormSubmit requires a first-time activation confirmation.
+  leadEndpoint: import.meta.env.VITE_LEAD_ENDPOINT || 'https://formsubmit.co/ajax/vitorianogueirax4@gmail.com',
   price: 'US$59.90',
   imageCount: '800+',
 }
