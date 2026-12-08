@@ -11,21 +11,13 @@ cp .env.example .env   # preencha os valores
 npm run dev            # abre em http://localhost:5173
 ```
 
-## Imagens (exportar do Figma "pack")
+## Home (`/`)
 
-Coloque os arquivos em `public/images/` com estes nomes. Enquanto faltarem, o espaço some sem quebrar o layout.
+A home segue o frame "Spinly — Home" do Figma (arquivo Spinly.co, node 3:32). As imagens já estão em `public/images/home/` (exportadas do Figma e reduzidas para web): `dragon.png`, `tile-golden-reels.jpg`, `tile-rocket-x.jpg`, `tile-roulette-night.jpg`.
 
-| Arquivo | O que exportar | Formato |
-|---|---|---|
-| `hero-dragon.png` | Dragão de óculos (recorte, fundo transparente) | PNG 2x |
-| `hero-zeus.png` | Zeus chibi (recorte) | PNG 2x |
-| `hero-bull-plane.png` | Touro no avião (recorte, Crash) | PNG 2x |
-| `module-slots.jpg` | Uma cena de slots (ex.: dragão no sofá) | JPG, 1600px de largura |
-| `module-crash.jpg` | Uma cena de avião (Crash) | JPG, 1600px |
-| `module-live.jpg` | Croupier (Live Casino) | JPG, 1600px |
-| `gallery-1.jpg` … `gallery-8.jpg` | 8 cenas variadas, sem logo de cliente | JPG quadrado, 800px |
+Funil: "Order custom work" (hero) e "Start a project" (faixa final) levam ao SPIN Creative Check (`/check`). "Get a pack" e "Get the pack" vão para o checkout. "Book a call" abre WhatsApp/email.
 
-Evite imagens com logo de cliente (REALS) ou a marca "PG" no boné.
+Textos para preencher: `[DELIVERY TIME]`, `[MARKETS]`, `[PAYMENT METHODS]`, `[RESPONSE TIME]` em `src/pages/Landing.tsx`.
 
 ## Variáveis (.env)
 
@@ -37,7 +29,7 @@ Evite imagens com logo de cliente (REALS) ou a marca "PG" no boné.
 
 ## Eventos de clique enviados (GA4 + Clarity)
 
-`checkout_click` (where: nav, hero, pricing, footer_cta, result, result_secondary) · `custom_click` · `check_start_click` · `check_step` (step id) · `check_complete` (total, profile) · `faq_toggle`
+`checkout_click` (where: nav, pricing, result, result_secondary) · `browse_packs_click` · `custom_click` · `check_start_click` (where: hero, footer_cta) · `check_step` (step id) · `check_complete` (total, profile) · `faq_toggle`
 
 No GA4, veja em Relatórios > Engajamento > Eventos. No Clarity, filtre gravações por evento.
 

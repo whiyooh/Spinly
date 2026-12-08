@@ -9,7 +9,7 @@ export const CONFIG = {
   whatsapp: import.meta.env.VITE_WHATSAPP || '',
   // Sends quiz leads by email. FormSubmit requires a first-time activation confirmation.
   leadEndpoint: import.meta.env.VITE_LEAD_ENDPOINT || 'https://formsubmit.co/ajax/vitorianogueirax4@gmail.com',
-  price: 'US$59.90',
+  price: '59,90 USD',
   imageCount: '800+',
 }
 
