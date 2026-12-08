@@ -15,7 +15,7 @@ npm run dev            # abre em http://localhost:5173
 
 A home segue o frame "Spinly — Home" do Figma (arquivo Spinly.co, node 3:32). As imagens já estão em `public/images/home/` (exportadas do Figma e reduzidas para web): `dragon.png`, `tile-golden-reels.jpg`, `tile-rocket-x.jpg`, `tile-roulette-night.jpg`.
 
-Funil: "Order custom work" (hero) e "Start a project" (faixa final) levam ao SPIN Creative Check (`/check`). "Get a pack" e "Get the pack" vão para o checkout. "Book a call" abre WhatsApp/email.
+Funil: "Order custom work" (hero) e "Start a project" (faixa final) levam ao SPIN Creative Check (`/check`). "Get a pack" e "Get the pack" vão para o checkout. "Book a call" (plano Custom) também leva ao questionário.
 
 Textos para preencher: `[DELIVERY TIME]`, `[MARKETS]`, `[PAYMENT METHODS]`, `[RESPONSE TIME]` em `src/pages/Landing.tsx`.
 
@@ -29,7 +29,7 @@ Textos para preencher: `[DELIVERY TIME]`, `[MARKETS]`, `[PAYMENT METHODS]`, `[RE
 
 ## Eventos de clique enviados (GA4 + Clarity)
 
-`checkout_click` (where: nav, pricing, result, result_secondary) · `browse_packs_click` · `custom_click` · `check_start_click` (where: hero, footer_cta) · `check_step` (step id) · `check_complete` (total, profile) · `faq_toggle`
+`checkout_click` (where: nav, pricing, result, result_secondary) · `browse_packs_click` · `custom_click` · `check_start_click` (where: hero, pricing_custom, footer_cta) · `check_step` (step id) · `check_complete` (total, profile) · `faq_toggle`
 
 No GA4, veja em Relatórios > Engajamento > Eventos. No Clarity, filtre gravações por evento.
 

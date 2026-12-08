@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CONFIG, contactHref } from '../config'
+import { CONFIG } from '../config'
 import { track } from '../analytics'
 import { navigate } from '../App'
 import { Img, Logo } from '../components/ui'
@@ -143,7 +143,7 @@ export default function Landing() {
               <li>Formats for social, site, app and ads</li>
               <li>Image files (PNG / JPG), ready to post</li>
             </ul>
-            <a className="btn btn-call" href={contactHref('Hi Spinly! I want custom creatives for my brand.')} onClick={() => track('custom_click', { where: 'pricing' })}>Book a call</a>
+            <button type="button" className="btn btn-call" onClick={() => { track('custom_click', { where: 'pricing' }); goCheck('pricing_custom') }}>Book a call</button>
           </div>
         </div>
       </section>
