@@ -3,26 +3,70 @@ import { CONFIG, contactHref } from '../config'
 import { track } from '../analytics'
 import { navigate } from '../App'
 import { Logo } from '../components/ui'
-import { PILLARS, STEPS, scores, status, wantsCustom, type Answers, type Pillar, type Step } from '../quiz'
+import { LangSwitch, useLang, type Lang } from '../i18n'
+import { PILLARS, STEPS, answerText, scores, status, wantsCustom, type Answers, type Pillar, type Step } from '../quiz'
 
 const LETTERS = 'ABCDEFGH'
 
-function fill(text: string, a: Answers) {
-  return text.replace(/\{(\w+)\}/g, (_, k) => String(a[k] || (k === 'name' ? 'there' : 'your brand')))
+const UI = {
+  en: {
+    there: 'there', yourBrand: 'your brand', progress: 'Progress', cold: 'Cold', warming: 'Warming up', hot: 'Hot',
+    press: 'press', continue: 'Continue →', seeResult: 'See my result →', back: '← Back',
+    privacy: 'Spinly only uses your contact to talk about your result. No spam, no surprise calls.',
+    footer: 'Spinly · Creative packs for iGaming · spinly.co',
+    introTitle1: 'Your players scroll fast.', introTitle2: 'Do your creatives stop them?',
+    introLead: 'Answer a few quick questions about how you create and post. At the end you see, right away, which of the 4 SPIN pillars are already hot and which still need work.',
+    start: 'Start the check →', introFine: 'About 2 minutes · Instant result · Free',
+    yourCheck: (n: string) => `Your check, ${n}`,
+    headline: (n: number) => `Your creatives are ${n}% of the way to stopping the scroll.`,
+    hotCount: (n: number) => `${n} of 4 pillars already hot.`,
+    pillarsTitle: 'Your 4 SPIN pillars', whereStart: 'Where to start',
+    customText: "It's your lowest pillar. For a brand like yours, characters and scenes made just for you will move it fastest. Let's talk about a custom set.",
+    customMsg: (n: number, brand: string) => `Hi Spinly! I just took the SPIN Check (${n}/100). I want custom creatives for ${brand}.`,
+    talkCustom: 'Talk about custom work', orPack: 'Or get the Creative Pack',
+    packText: (count: string) => `It's your lowest pillar. The Creative Pack adds ${count} ready images of slot, crash and live casino characters and scenes, so you always have something new to post.`,
+    getPack: 'Get the Creative Pack', retake: 'Retake the check',
+  },
+  pt: {
+    there: 'você', yourBrand: 'sua marca', progress: 'Progresso', cold: 'Frio', warming: 'Esquentando', hot: 'Quente',
+    press: 'aperte', continue: 'Continuar →', seeResult: 'Ver meu resultado →', back: '← Voltar',
+    privacy: 'A Spinly só usa seu contato para falar sobre o seu resultado. Sem spam, sem ligações surpresa.',
+    footer: 'Spinly · Packs de criativos para iGaming · spinly.co',
+    introTitle1: 'Seus jogadores rolam o feed rápido.', introTitle2: 'Seus criativos fazem eles pararem?',
+    introLead: 'Responda algumas perguntas rápidas sobre como você cria e posta. No final, você vê na hora quais dos 4 pilares SPIN já estão quentes e quais ainda precisam de atenção.',
+    start: 'Começar o check →', introFine: 'Cerca de 2 minutos · Resultado na hora · Grátis',
+    yourCheck: (n: string) => `Seu check, ${n}`,
+    headline: (n: number) => `Seus criativos estão ${n}% do caminho para parar o scroll.`,
+    hotCount: (n: number) => `${n} de 4 pilares já estão quentes.`,
+    pillarsTitle: 'Seus 4 pilares SPIN', whereStart: 'Por onde começar',
+    customText: 'É o seu pilar mais fraco. Para uma marca como a sua, personagens e cenas feitos só para você são o jeito mais rápido de melhorar. Vamos conversar sobre um projeto personalizado.',
+    customMsg: (n: number, brand: string) => `Oi, Spinly! Acabei de fazer o SPIN Check (${n}/100). Quero criativos personalizados para ${brand}.`,
+    talkCustom: 'Falar sobre projeto personalizado', orPack: 'Ou garanta o Creative Pack',
+    packText: (count: string) => `É o seu pilar mais fraco. O Creative Pack traz ${count} imagens prontas de personagens e cenas de slots, crash e cassino ao vivo, para você sempre ter algo novo para postar.`,
+    getPack: 'Garantir o Creative Pack', retake: 'Refazer o check',
+  },
+}
+
+function fill(text: string, a: Answers, lang: Lang) {
+  return text.replace(/\{(\w+)\}/g, (_, k) => String(a[k] || (k === 'name' ? UI[lang].there : UI[lang].yourBrand)))
 }
 
 function Progress({ index }: { index: number }) {
+  const { lang } = useLang()
+  const ui = UI[lang]
   const pct = Math.round((index / (STEPS.length - 1)) * 100)
   return (
-    <div className="progress" aria-label={`Progress ${pct}%`}>
-      <span>Cold</span>
+    <div className="progress" aria-label={`${ui.progress} ${pct}%`}>
+      <span>{ui.cold}</span>
       <div className="track"><div className="bar" style={{ width: `${pct}%` }} /></div>
-      <span>Hot</span>
+      <span>{ui.hot}</span>
     </div>
   )
 }
 
 export default function Check() {
+  const { lang } = useLang()
+  const ui = UI[lang]
   const [i, setI] = useState(0)
   const [a, setA] = useState<Answers>({})
   const step = STEPS[i]
@@ -66,7 +110,7 @@ export default function Check() {
     sent.current = true
     const s = scores(a)
     const payload = { ...a, scores: s, total: Math.round((s.S + s.P + s.I + s.N) / 4), source: 'spin_check', at: new Date().toISOString() }
-    track('check_complete', { total: payload.total, profile: String(a.profile) })
+    track('check_complete', { total: payload.total, profile: String(a.profile), lang })
     if (CONFIG.leadEndpoint) {
       const labels: Record<string, string> = {
         profile: 'Profile',
@@ -85,9 +129,8 @@ export default function Check() {
         phone: 'WhatsApp or Telegram',
         email: 'Email',
       }
-      const answerLines = Object.entries(a).map(([key, value]) =>
-        `${labels[key] || key}: ${Array.isArray(value) ? value.join(', ') : value}`
-      )
+      // Answers are written as the text the person chose, in Portuguese (easier to read for the Spinly team).
+      const answerLines = Object.entries(a).map(([key, value]) => `${labels[key] || key}: ${answerText(key, value, 'pt')}`)
       const scoreLines = [
         `Style: ${s.S}/100`,
         `Presence: ${s.P}/100`,
@@ -104,6 +147,7 @@ export default function Check() {
         brand: String(a.brand || ''),
         market: String(a.market || ''),
         handle: String(a.handle || ''),
+        language: lang === 'pt' ? 'Português' : 'English',
         total: String(payload.total),
         answers: answerLines.join('\n'),
         scores: scoreLines.join('\n'),
@@ -116,12 +160,12 @@ export default function Check() {
         body: form,
       }).catch(() => {})
     }
-  }, [step.kind, a])
+  }, [step.kind, a, lang])
 
   return (
     <div className="page check">
       <header className="check-head">
-        <Logo />
+        <div className="check-top"><Logo /><LangSwitch /></div>
         {step.kind !== 'intro' && step.kind !== 'result' && <Progress index={i} />}
       </header>
       <main className="check-body">
@@ -137,11 +181,11 @@ export default function Check() {
                   onClick={() => { setA({ ...a, [step.id]: o.value }); next() }}
                 >
                   <span className="key">{LETTERS[k]}</span>
-                  <span><strong>{o.label}</strong>{o.hint && <small>{o.hint}</small>}</span>
+                  <span><strong>{o.label[lang]}</strong>{o.hint && <small>{o.hint[lang]}</small>}</span>
                 </button>
               ))}
             </div>
-            <p className="hint">press {LETTERS.slice(0, step.options.length).split('').join(' ')}</p>
+            <p className="hint">{ui.press} {LETTERS.slice(0, step.options.length).split('').join(' ')}</p>
           </Question>
         )}
         {step.kind === 'multi' && (
@@ -152,12 +196,12 @@ export default function Check() {
                 return (
                   <button type="button" key={o.value} aria-pressed={on} className={`option ${on ? 'selected' : ''}`} onClick={() => toggle(step.id, o.value)}>
                     <span className="key">{on ? '✓' : LETTERS[k]}</span>
-                    <span><strong>{o.label}</strong></span>
+                    <span><strong>{o.label[lang]}</strong></span>
                   </button>
                 )
               })}
             </div>
-            <button type="button" className="btn btn-primary" onClick={next}>Continue →</button>
+            <button type="button" className="btn btn-primary" onClick={next}>{ui.continue}</button>
           </Question>
         )}
         {step.kind === 'fields' && (
@@ -165,95 +209,100 @@ export default function Check() {
             <form className="fields" onSubmit={(e) => { e.preventDefault(); next() }}>
               {step.fields.map((f) => (
                 <label key={f.name}>
-                  <span>{f.label}</span>
+                  <span>{f.label[lang]}</span>
                   <input
                     name={f.name}
                     type={f.type || 'text'}
-                    placeholder={f.placeholder}
+                    placeholder={f.placeholder[lang]}
                     required={f.required}
                     value={String(a[f.name] ?? '')}
                     onChange={(e) => setA({ ...a, [f.name]: e.target.value })}
                   />
                 </label>
               ))}
-              {step.id === 'contact' && <p className="fine">Spinly only uses your contact to talk about your result. No spam, no surprise calls.</p>}
-              <button type="submit" className="btn btn-primary">{step.id === 'contact' ? 'See my result →' : 'Continue →'}</button>
+              {step.id === 'contact' && <p className="fine">{ui.privacy}</p>}
+              <button type="submit" className="btn btn-primary">{step.id === 'contact' ? ui.seeResult : ui.continue}</button>
             </form>
           </Question>
         )}
         {step.kind === 'result' && <Result a={a} onRetake={() => { setA({}); sent.current = false; setI(0) }} />}
       </main>
-      <footer className="check-foot">Spinly · Creative packs for iGaming · spinly.co</footer>
+      <footer className="check-foot">{ui.footer}</footer>
     </div>
   )
 }
 
 function Intro({ onStart }: { onStart: () => void }) {
+  const { lang } = useLang()
+  const ui = UI[lang]
   return (
     <section className="intro">
       <p className="eyebrow">SPIN Creative Check</p>
-      <h1>Your players scroll fast.<br />Do your creatives stop them?</h1>
-      <p className="lead">Answer a few quick questions about how you create and post. At the end you see, right away, which of the 4 SPIN pillars are already hot and which still need work.</p>
+      <h1>{ui.introTitle1}<br />{ui.introTitle2}</h1>
+      <p className="lead">{ui.introLead}</p>
       <div className="pillars">
         {(Object.keys(PILLARS) as Pillar[]).map((p) => (
-          <div key={p}><span className="tile">{p}</span><small>{PILLARS[p].name}</small></div>
+          <div key={p}><span className="tile">{p}</span><small>{PILLARS[p].name[lang]}</small></div>
         ))}
       </div>
-      <button type="button" className="btn btn-primary" onClick={onStart}>Start the check →</button>
-      <p className="fine">About 2 minutes · Instant result · Free</p>
+      <button type="button" className="btn btn-primary" onClick={onStart}>{ui.start}</button>
+      <p className="fine">{ui.introFine}</p>
     </section>
   )
 }
 
 function Question({ step, a, onBack, children }: { step: Step; a: Answers; onBack: () => void; children: React.ReactNode }) {
+  const { lang } = useLang()
   if (step.kind === 'intro' || step.kind === 'result') return null
   return (
     <section className="question">
       {'pillar' in step && step.pillar ? (
-        <p className="pillar-badge"><span>{step.pillar}</span>{PILLARS[step.pillar].name}</p>
+        <p className="pillar-badge"><span>{step.pillar}</span>{PILLARS[step.pillar].name[lang]}</p>
       ) : 'eyebrow' in step && step.eyebrow ? (
-        <p className="eyebrow">{fill(step.eyebrow, a)}</p>
+        <p className="eyebrow">{fill(step.eyebrow[lang], a, lang)}</p>
       ) : null}
-      <h1>{fill(step.title, a)}</h1>
-      {step.sub && <p className="lead">{step.sub}</p>}
+      <h1>{fill(step.title[lang], a, lang)}</h1>
+      {step.sub && <p className="lead">{step.sub[lang]}</p>}
       {children}
-      <button type="button" className="back" onClick={onBack}>← Back</button>
+      <button type="button" className="back" onClick={onBack}>{UI[lang].back}</button>
     </section>
   )
 }
 
 function Result({ a, onRetake }: { a: Answers; onRetake: () => void }) {
+  const { lang } = useLang()
+  const ui = UI[lang]
   const s = useMemo(() => scores(a), [a])
   const total = Math.round((s.S + s.P + s.I + s.N) / 4)
   const order = (Object.keys(s) as Pillar[]).sort((x, y) => s[x] - s[y])
   const lowest = order[0]
   const hot = order.filter((p) => s[p] >= 65).length
   const custom = wantsCustom(a)
-  const name = String(a.name || 'there')
+  const name = String(a.name || ui.there)
 
   return (
     <section className="result">
-      <p className="eyebrow">Your check, {name}</p>
-      <h1>Your creatives are {total}% of the way to stopping the scroll.</h1>
-      <p className="lead">{[a.brand, a.market].filter(Boolean).join(' · ')}{a.brand ? '. ' : ''}{hot} of 4 pillars already hot.</p>
+      <p className="eyebrow">{ui.yourCheck(name)}</p>
+      <h1>{ui.headline(total)}</h1>
+      <p className="lead">{[a.brand, a.market].filter(Boolean).join(' · ')}{a.brand ? '. ' : ''}{ui.hotCount(hot)}</p>
 
       <div className="card score">
         <div className="big">{total}<small>/100</small></div>
         <div className="scale">
           <div className="track"><div className="bar" style={{ width: `${total}%` }} /></div>
-          <div className="labels"><span>Cold</span><span>Warming up</span><span>Hot</span></div>
+          <div className="labels"><span>{ui.cold}</span><span>{ui.warming}</span><span>{ui.hot}</span></div>
         </div>
       </div>
 
-      <h2>Your 4 SPIN pillars</h2>
+      <h2>{ui.pillarsTitle}</h2>
       <div className="card rows">
         {(Object.keys(PILLARS) as Pillar[]).map((p) => {
           const st = status(s[p])
           return (
             <div className="row" key={p}>
               <span className="tile sm">{p}</span>
-              <div className="row-name"><strong>{PILLARS[p].name}</strong></div>
-              <span className={`chip ${st.tone}`}>{st.label}</span>
+              <div className="row-name"><strong>{PILLARS[p].name[lang]}</strong></div>
+              <span className={`chip ${st.tone}`}>{st.label[lang]}</span>
               <div className="track sm"><div className={`bar ${st.tone}`} style={{ width: `${s[p]}%` }} /></div>
               <span className="pct">{s[p]}%</span>
             </div>
@@ -262,22 +311,22 @@ function Result({ a, onRetake }: { a: Answers; onRetake: () => void }) {
       </div>
 
       <div className="card next">
-        <p className="eyebrow">Where to start</p>
-        <h2>{PILLARS[lowest].tip}</h2>
+        <p className="eyebrow">{ui.whereStart}</p>
+        <h2>{PILLARS[lowest].tip[lang]}</h2>
         {custom ? (
           <>
-            <p>It's your lowest pillar. For a brand like yours, characters and scenes made just for you will move it fastest. Let's talk about a custom set.</p>
+            <p>{ui.customText}</p>
             <div className="actions">
-              <a className="btn btn-primary" href={contactHref(`Hi Spinly! I just took the SPIN Check (${total}/100). I want custom creatives for ${a.brand || 'my brand'}.`)} onClick={() => track('custom_click', { where: 'result' })}>Talk about custom work</a>
-              <a className="btn btn-ghost" href={CONFIG.checkoutUrl} onClick={() => track('checkout_click', { where: 'result_secondary' })}>Or get the Creative Pack</a>
+              <a className="btn btn-primary" href={contactHref(ui.customMsg(total, String(a.brand || ui.yourBrand)))} onClick={() => track('custom_click', { where: 'result' })}>{ui.talkCustom}</a>
+              <a className="btn btn-ghost" href={CONFIG.checkoutUrl} onClick={() => track('checkout_click', { where: 'result_secondary' })}>{ui.orPack}</a>
             </div>
           </>
         ) : (
           <>
-            <p>It's your lowest pillar. The Creative Pack adds {CONFIG.imageCount} ready images of slot, crash and live casino characters and scenes, so you always have something new to post.</p>
+            <p>{ui.packText(CONFIG.imageCount)}</p>
             <div className="actions">
-              <a className="btn btn-primary" href={CONFIG.checkoutUrl} onClick={() => track('checkout_click', { where: 'result' })}>Get the Creative Pack · {CONFIG.price}</a>
-              <button type="button" className="btn btn-ghost" onClick={onRetake}>Retake the check</button>
+              <a className="btn btn-primary" href={CONFIG.checkoutUrl} onClick={() => track('checkout_click', { where: 'result' })}>{ui.getPack} · {CONFIG.price}</a>
+              <button type="button" className="btn btn-ghost" onClick={onRetake}>{ui.retake}</button>
             </div>
           </>
         )}

@@ -19,6 +19,11 @@ Funil: "Order custom work" (hero) e "Start a project" (faixa final) levam ao SPI
 
 Textos para preencher: `[DELIVERY TIME]`, `[MARKETS]`, `[PAYMENT METHODS]`, `[RESPONSE TIME]` em `src/pages/Landing.tsx`.
 
+## Idioma (português / inglês)
+
+Quem acessa do Brasil vê o site em português; de qualquer outro país, em inglês. O país vem da Vercel (`api/geo.ts`). Ordem de decisão: `?lang=pt` ou `?lang=en` no link > escolha feita no botão EN/PT (fica salva no navegador) > país > idioma do navegador.
+Os textos ficam em `src/pages/Landing.tsx` (COPY), `src/pages/Check.tsx` (UI) e `src/quiz.ts` (perguntas).
+
 ## Variáveis (.env)
 
 - `VITE_CHECKOUT_URL` — link do checkout do Creative Pack. Todos os botões "Get the pack" usam esse link.
