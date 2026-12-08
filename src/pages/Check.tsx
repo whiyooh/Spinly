@@ -72,12 +72,28 @@ export default function Check() {
   const step = STEPS[i]
   const sent = useRef(false)
 
+  // Direction of the last move, so the next question slides in from the right (forward) or the left (back)
+  const [dir, setDir] = useState<'fwd' | 'back'>('fwd')
+  const picking = useRef(false)
+
   const next = () => {
     track('check_step', { step: 'id' in step ? step.id : step.kind, index: i })
+    setDir('fwd')
     setI((n) => Math.min(n + 1, STEPS.length - 1))
     window.scrollTo(0, 0)
   }
-  const back = () => (i === 0 ? navigate('/') : setI(i - 1))
+  const back = () => {
+    if (i === 0) return navigate('/')
+    setDir('back')
+    setI(i - 1)
+  }
+  // Single choice: show the picked option highlighted for a moment, then move on
+  const pick = (id: string, value: string) => {
+    if (picking.current) return
+    picking.current = true
+    setA((p) => ({ ...p, [id]: value }))
+    setTimeout(() => { picking.current = false; next() }, 220)
+  }
 
   // Keyboard shortcuts like the prototype: A, B, C… to pick, Enter to continue
   useEffect(() => {
@@ -86,7 +102,7 @@ export default function Check() {
       if (tag === 'INPUT' || tag === 'TEXTAREA') return
       if (step.kind === 'single') {
         const k = LETTERS.indexOf(e.key.toUpperCase())
-        if (k >= 0 && k < step.options.length) { setA((p) => ({ ...p, [step.id]: step.options[k].value })); next() }
+        if (k >= 0 && k < step.options.length) pick(step.id, step.options[k].value)
       }
       if (step.kind === 'multi') {
         const k = LETTERS.indexOf(e.key.toUpperCase())
@@ -169,6 +185,7 @@ export default function Check() {
         {step.kind !== 'intro' && step.kind !== 'result' && <Progress index={i} />}
       </header>
       <main className="check-body">
+        <div className={`step-anim ${dir}`} key={i}>
         {step.kind === 'intro' && <Intro onStart={next} />}
         {step.kind === 'single' && (
           <Question step={step} a={a} onBack={back}>
@@ -178,7 +195,8 @@ export default function Check() {
                   type="button"
                   key={o.value}
                   className={`option ${a[step.id] === o.value ? 'selected' : ''}`}
-                  onClick={() => { setA({ ...a, [step.id]: o.value }); next() }}
+                  style={{ '--k': k } as React.CSSProperties}
+                  onClick={() => pick(step.id, o.value)}
                 >
                   <span className="key">{LETTERS[k]}</span>
                   <span><strong>{o.label[lang]}</strong>{o.hint && <small>{o.hint[lang]}</small>}</span>
@@ -194,7 +212,7 @@ export default function Check() {
               {step.options.map((o, k) => {
                 const on = Array.isArray(a[step.id]) && (a[step.id] as string[]).includes(o.value)
                 return (
-                  <button type="button" key={o.value} aria-pressed={on} className={`option ${on ? 'selected' : ''}`} onClick={() => toggle(step.id, o.value)}>
+                  <button type="button" key={o.value} aria-pressed={on} className={`option ${on ? 'selected' : ''}`} style={{ '--k': k } as React.CSSProperties} onClick={() => toggle(step.id, o.value)}>
                     <span className="key">{on ? '✓' : LETTERS[k]}</span>
                     <span><strong>{o.label[lang]}</strong></span>
                   </button>
@@ -225,7 +243,8 @@ export default function Check() {
             </form>
           </Question>
         )}
-        {step.kind === 'result' && <Result a={a} onRetake={() => { setA({}); sent.current = false; setI(0) }} />}
+        {step.kind === 'result' && <Result a={a} onRetake={() => { setA({}); sent.current = false; setDir('back'); setI(0) }} />}
+        </div>
       </main>
       <footer className="check-foot">{ui.footer}</footer>
     </div>

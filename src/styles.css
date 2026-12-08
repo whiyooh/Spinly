@@ -152,6 +152,18 @@ h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.05; }
 .fine { color: var(--muted); font-size: 14px; margin-top: 14px; }
 .pillar-badge { display: inline-flex; align-items: center; gap: 10px; color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 18px; }
 .pillar-badge span { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; background: var(--accent-soft); font-family: var(--display); letter-spacing: 0; }
+/* Smooth move between questions */
+.check-body { overflow-x: clip; }
+.step-anim { animation: step-in-fwd .42s cubic-bezier(.22, 1, .36, 1) both; }
+.step-anim.back { animation-name: step-in-back; }
+.step-anim .option { animation: option-in .4s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--k, 0) * 45ms + 90ms); }
+@keyframes step-in-fwd { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes step-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes option-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .step-anim, .step-anim .option { animation: none; }
+}
+
 .options { display: flex; flex-direction: column; gap: 10px; margin: 32px 0 24px; }
 .option { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 14px 16px; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; transition: border-color .15s, background .15s; }
 .option:hover { border-color: var(--border-strong); }
