@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   // Backup: every lead also shows in Vercel > Logs, even if the email fails.
   console.log('SPIN lead', JSON.stringify({ subject, fields }))
 
-  const key = process.env.RESEND_API_KEY
+  const key = (process.env.RESEND_API_KEY || '').trim().replace(/^["']|["']$/g, '')
   if (!key) return Response.json({ ok: false, error: 'no_resend_key' }, { status: 503 })
 
   const rows = Object.entries(fields)
