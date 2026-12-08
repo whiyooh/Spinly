@@ -127,55 +127,61 @@ export default function Check() {
     const s = scores(a)
     const payload = { ...a, scores: s, total: Math.round((s.S + s.P + s.I + s.N) / 4), source: 'spin_check', at: new Date().toISOString() }
     track('check_complete', { total: payload.total, profile: String(a.profile), lang })
-    if (CONFIG.leadEndpoint) {
-      const labels: Record<string, string> = {
-        profile: 'Profile',
-        name: 'Name',
-        brand: 'Brand',
-        handle: 'Social handle',
-        market: 'Market',
-        time: 'Time live',
-        style: 'Style',
-        presence: 'Presence channels',
-        inventory: 'Inventory',
-        novelty: 'Novelty',
-        games: 'Main games',
-        budget: 'Monthly creative budget',
-        priority: 'Priority',
-        phone: 'WhatsApp or Telegram',
-        email: 'Email',
-      }
-      // Answers are written as the text the person chose, in Portuguese (easier to read for the Spinly team).
-      const answerLines = Object.entries(a).map(([key, value]) => `${labels[key] || key}: ${answerText(key, value, 'pt')}`)
-      const scoreLines = [
-        `Style: ${s.S}/100`,
-        `Presence: ${s.P}/100`,
-        `Inventory: ${s.I}/100`,
-        `Novelty: ${s.N}/100`,
-      ]
-      const form = new URLSearchParams({
-        _subject: `New SPIN Creative Check — ${String(a.brand || a.name || 'New lead')}`,
-        _template: 'table',
-        _captcha: 'false',
-        name: String(a.name || ''),
-        email: String(a.email || ''),
-        phone: String(a.phone || ''),
-        brand: String(a.brand || ''),
-        market: String(a.market || ''),
-        handle: String(a.handle || ''),
-        language: lang === 'pt' ? 'Português' : 'English',
-        total: String(payload.total),
-        answers: answerLines.join('\n'),
-        scores: scoreLines.join('\n'),
-        source: payload.source,
-        completed_at: payload.at,
-      })
+    const labels: Record<string, string> = {
+      profile: 'Profile',
+      name: 'Name',
+      brand: 'Brand',
+      handle: 'Social handle',
+      market: 'Market',
+      time: 'Time live',
+      style: 'Style',
+      presence: 'Presence channels',
+      inventory: 'Inventory',
+      novelty: 'Novelty',
+      games: 'Main games',
+      budget: 'Monthly creative budget',
+      priority: 'Priority',
+      phone: 'WhatsApp or Telegram',
+      email: 'Email',
+    }
+    // Answers are written as the text the person chose, in Portuguese (easier to read for the Spinly team).
+    const answerLines = Object.entries(a).map(([key, value]) => `${labels[key] || key}: ${answerText(key, value, 'pt')}`)
+    const scoreLines = [`Style: ${s.S}/100`, `Presence: ${s.P}/100`, `Inventory: ${s.I}/100`, `Novelty: ${s.N}/100`]
+    const subject = `New SPIN Creative Check — ${String(a.brand || a.name || 'New lead')} (${payload.total}/100)`
+    const fields: Record<string, string> = {
+      name: String(a.name || ''),
+      phone: String(a.phone || ''),
+      email: String(a.email || ''),
+      brand: String(a.brand || ''),
+      market: String(a.market || ''),
+      handle: String(a.handle || ''),
+      language: lang === 'pt' ? 'Português' : 'English',
+      total: `${payload.total}/100`,
+      scores: scoreLines.join('\n'),
+      answers: answerLines.join('\n'),
+      completed_at: payload.at,
+    }
+
+    // Backup route: FormSubmit, used only if our own email function fails.
+    const viaFormSubmit = () => {
+      if (!CONFIG.leadEndpoint) return
       fetch(CONFIG.leadEndpoint, {
         method: 'POST',
+        keepalive: true,
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-        body: form,
+        body: new URLSearchParams({ _subject: subject, _template: 'table', _captcha: 'false', ...fields }),
       }).catch(() => {})
     }
+
+    // keepalive: the email still goes out if the person leaves right away (e.g. taps WhatsApp or checkout).
+    fetch('/api/lead', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, fields }),
+    })
+      .then((r) => { if (!r.ok) viaFormSubmit() })
+      .catch(viaFormSubmit)
   }, [step.kind, a, lang])
 
   return (
