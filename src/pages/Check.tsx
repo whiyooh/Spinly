@@ -22,7 +22,7 @@ const UI = {
     hotCount: (n: number) => `${n} of 4 pillars already hot.`,
     pillarsTitle: 'Your 4 SPIN pillars', whereStart: 'Where to start',
     customText: "It's your lowest pillar. For a brand like yours, characters and scenes made just for you will move it fastest. Let's talk about a custom set.",
-    customMsg: (n: number, brand: string) => `Hi Spinly! I just took the SPIN Check (${n}/100). I want custom creatives for ${brand}.`,
+    customMsg: (n: number, brand: string) => `Hi, I'd like to talk about a custom project for ${brand}. I took the SPIN Check and scored ${n}/100.`,
     talkCustom: 'Talk about custom work', orPack: 'Or get the Creative Pack',
     packText: (count: string) => `It's your lowest pillar. The Creative Pack adds ${count} ready images of slot, crash and live casino characters and scenes, so you always have something new to post.`,
     getPack: 'Get the Creative Pack', retake: 'Retake the check',
@@ -40,7 +40,7 @@ const UI = {
     hotCount: (n: number) => `${n} de 4 pilares já estão quentes.`,
     pillarsTitle: 'Seus 4 pilares SPIN', whereStart: 'Por onde começar',
     customText: 'É o seu pilar mais fraco. Para uma marca como a sua, personagens e cenas feitos só para você são o jeito mais rápido de melhorar. Vamos conversar sobre um projeto personalizado.',
-    customMsg: (n: number, brand: string) => `Oi, Spinly! Acabei de fazer o SPIN Check (${n}/100). Quero criativos personalizados para ${brand}.`,
+    customMsg: (n: number, brand: string) => `Olá, gostaria de conversar sobre um projeto personalizado para ${brand}. Fiz o SPIN Check e tirei ${n}/100.`,
     talkCustom: 'Falar sobre projeto personalizado', orPack: 'Ou garanta o Creative Pack',
     packText: (count: string) => `É o seu pilar mais fraco. O Creative Pack traz ${count} imagens prontas de personagens e cenas de slots, crash e cassino ao vivo, para você sempre ter algo novo para postar.`,
     getPack: 'Garantir o Creative Pack', retake: 'Refazer o check',
@@ -317,7 +317,7 @@ function Result({ a, onRetake }: { a: Answers; onRetake: () => void }) {
           <>
             <p>{ui.customText}</p>
             <div className="actions">
-              <a className="btn btn-primary" href={contactHref(ui.customMsg(total, String(a.brand || ui.yourBrand)))} onClick={() => track('custom_click', { where: 'result' })}>{ui.talkCustom}</a>
+              <a className="btn btn-primary" href={contactHref(ui.customMsg(total, String(a.brand || (lang === 'pt' ? 'a minha marca' : 'my brand'))))} onClick={() => track('custom_click', { where: 'result' })}>{ui.talkCustom}</a>
               <a className="btn btn-ghost" href={CONFIG.checkoutUrl} onClick={() => track('checkout_click', { where: 'result_secondary' })}>{ui.orPack}</a>
             </div>
           </>

@@ -6,7 +6,7 @@ export const CONFIG = {
   // Where "Book a call" / custom requests go
   contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'vitorianogueirax4@gmail.com',
   // WhatsApp number in international format, digits only (e.g. 5511999990000)
-  whatsapp: import.meta.env.VITE_WHATSAPP || '',
+  whatsapp: import.meta.env.VITE_WHATSAPP || '5511983538334',
   // Sends quiz leads by email. FormSubmit requires a first-time activation confirmation.
   leadEndpoint: import.meta.env.VITE_LEAD_ENDPOINT || 'https://formsubmit.co/ajax/vitorianogueirax4@gmail.com',
   price: '59,90 USD',
